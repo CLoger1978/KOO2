@@ -1,4 +1,6 @@
 <?php
+session_start();
+
 $message_succes = "";
 $message_erreur = "";
 
@@ -9,10 +11,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['new_username'], $_POS
     if ($username_brut === "" || $password_brut === "") {
         $message_erreur = "Veuillez remplir tous les champs.";
     } else {
-        $username = htmlspecialchars($username_brut, ENT_QUOTES, 'UTF-8');
-        $password_securise = password_hash($password_brut, PASSWORD_DEFAULT);
+        // Sauvegarde temporaire en session (en attendant une base de données PDO)
+        $_SESSION['comptes'][$username_brut] = password_hash($password_brut, PASSWORD_DEFAULT);
 
-        // À remplacer plus tard par une insertion en base de données (PDO)
+        $username = htmlspecialchars($username_brut, ENT_QUOTES, 'UTF-8');
         $message_succes = "<p><strong>Compte créé avec succès pour " . $username . " !</strong></p>"
                         . "<p><a href='KOO2.php'>Cliquez ici pour vous connecter</a></p>";
     }
@@ -31,15 +33,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['new_username'], $_POS
         <h2>Inscription</h2>
 
         <?php if ($message_succes !== ""): ?>
-            <div class="alert-success">
-                <?php echo $message_succes; ?>
-            </div>
+            <div class="alert-success"><?php echo $message_succes; ?></div>
         <?php endif; ?>
 
         <?php if ($message_erreur !== ""): ?>
-            <div class="alert-error">
-                <?php echo htmlspecialchars($message_erreur, ENT_QUOTES, 'UTF-8'); ?>
-            </div>
+            <div class="alert-error"><?php echo htmlspecialchars($message_erreur, ENT_QUOTES, 'UTF-8'); ?></div>
         <?php endif; ?>
 
         <form action="creation_compte.php" method="POST">
@@ -57,7 +55,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['new_username'], $_POS
         </form>
 
         <p style="margin-top: 1rem;">
-            Déjà inscrit ? <a href="KOO2.php">Connectez-vous ici</a>
+            Déjà inscrit ? <a href="KOO2.php">Connectez-vous ici</a><br>
+            <a href="index.html">Retour à l'accueil</a>
         </p>
     </div>
 </body>

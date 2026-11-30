@@ -1,19 +1,22 @@
 <?php
 session_start();
 
-$user_valide = "admin";
-$pass_valide = "12345";
-$message = "";
-$est_erreur = false;
+$message_succes = "";
+$message_erreur = "";
 
-if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['username'], $_POST['password'])) {
-    if ($_POST['username'] === $user_valide && $_POST['password'] === $pass_valide) {
-        $_SESSION['user'] = $_POST['username'];
-        header("Location: deposer_recette.php");
-        exit();
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['new_username'], $_POST['new_password'])) {
+    $username_brut = trim($_POST['new_username']);
+    $password_brut = $_POST['new_password'];
+
+    if ($username_brut === "" || $password_brut === "") {
+        $message_erreur = "Veuillez remplir tous les champs.";
     } else {
-        $message = "Identifiants incorrects.";
-        $est_erreur = true;
+        // Sauvegarde temporaire en session (en attendant une base de données PDO)
+        $_SESSION['comptes'][$username_brut] = password_hash($password_brut, PASSWORD_DEFAULT);
+
+        $username = htmlspecialchars($username_brut, ENT_QUOTES, 'UTF-8');
+        $message_succes = "<p><strong>Compte créé avec succès pour " . $username . " !</strong></p>"
+                        . "<p><a href='KOO2.php'>Cliquez ici pour vous connecter</a></p>";
     }
 }
 ?>
@@ -22,35 +25,38 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['username'], $_POST['p
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Connexion - Koo2fourchette</title>
+    <title>Créer un compte - Koo2fourchette</title>
     <link rel="stylesheet" href="csskoo2fourchette.css">
 </head>
 <body>
     <div class="form-box">
-        <h2>Se connecter</h2>
+        <h2>Inscription</h2>
 
-        <?php if ($message !== ""): ?>
-            <div class="<?php echo $est_erreur ? 'alert-error' : 'alert-success'; ?>">
-                <?php echo htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?>
-            </div>
+        <?php if ($message_succes !== ""): ?>
+            <div class="alert-success"><?php echo $message_succes; ?></div>
         <?php endif; ?>
 
-        <form action="KOO2.php" method="POST">
+        <?php if ($message_erreur !== ""): ?>
+            <div class="alert-error"><?php echo htmlspecialchars($message_erreur, ENT_QUOTES, 'UTF-8'); ?></div>
+        <?php endif; ?>
+
+        <form action="creation_compte.php" method="POST">
             <div class="form-group">
-                <label for="username">Nom d'utilisateur :</label>
-                <input type="text" name="username" id="username" required>
+                <label for="new_username">Nom d'utilisateur :</label>
+                <input type="text" name="new_username" id="new_username" required>
             </div>
 
             <div class="form-group">
-                <label for="password">Mot de passe :</label>
-                <input type="password" name="password" id="password" required>
+                <label for="new_password">Mot de passe :</label>
+                <input type="password" name="new_password" id="new_password" required>
             </div>
 
-            <button type="submit">Se connecter</button>
+            <button type="submit">Créer mon compte</button>
         </form>
 
         <p style="margin-top: 1rem;">
-            <a href="KOO2fourchette_maquette.html">Retour à l'accueil</a>
+            Déjà inscrit ? <a href="KOO2.php">Connectez-vous ici</a><br>
+            <a href="index.html">Retour à l'accueil</a>
         </p>
     </div>
 </body>
